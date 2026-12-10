@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central de Hielo</title>
+<meta name="claude:search" content="Sistema de pedidos para un negocio de hielo en bolsa: los clientes piden bolsas de 5, 3, 2 y 1 kg desde el celular, revisan sus pedidos y los automatizan por día. El dueño ve el día, un calendario con foco en la semana, clientes por zona con nivel del congelador, producción y ventas. Los empleados de producción ven solo lo que hay que preparar. Diseño blanco y minimalista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="proto-bar">
+    <span>Prototipo: en la versión real, <strong>dueño</strong>, <strong>empleados</strong> y <strong>clientes</strong> entran cada quien con su enlace o código.</span>
+    <div class="switch" aria-label="Vista">
+      <button id="btn-view-admin" class="active">Dueño</button>
+      <button id="btn-view-staff">Empleado</button>
+      <button id="btn-view-client">Cliente</button>
+    </div>
+  </div>
+  <div id="client-view"></div>
+  <div id="admin-view"></div>
+  <div id="staff-view" hidden></div>
+</div>
+<script src="core.js"></script>
+<script src="client.js"></script>
+<script src="client-more.js"></script>
+<script src="admin.js"></script>
+<script src="admin-panels.js"></script>
+<script src="admin-ops.js"></script>
+<script src="staff.js"></script>
+<script>boot();</script>
+</body>
+</html>
