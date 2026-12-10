@@ -16,9 +16,13 @@ function staffLookup(el){
     '<div class="card lookup"><label for="staff-code">Tu código de empleado</label>'+
     '<div class="row"><input id="staff-code" type="text" placeholder="Ej. PRO-201" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(ss.typed)+'"><button class="btn" id="staff-go">Entrar</button></div>'+
     (ss.error?'<div class="error" role="alert">'+esc(ss.error)+'</div>':'')+
-    '<div class="hint">Para probar: '+staff.map(e=>'<button class="code-chip" data-code="'+esc(e.code)+'">'+esc(e.code)+'</button> '+esc(e.role)).join(' · ')+'</div></div></div>';
+    (CLOUD?'':'<div class="hint">Para probar: '+staff.map(e=>'<button class="code-chip" data-code="'+esc(e.code)+'">'+esc(e.code)+'</button> '+esc(e.role)).join(' · ')+'</div>')+'</div></div>';
   const inp=document.getElementById('staff-code');
-  const go=v=>{v=String(v||'').trim().toUpperCase();ss.typed=v;const e=state.employees.find(x=>x.code&&x.code.toUpperCase()===v);
+  const go=async v=>{v=String(v||'').trim().toUpperCase();ss.typed=v;let e;
+    if(CLOUD){const b=document.getElementById('staff-go');b.disabled=true;b.textContent='Buscando…';
+      try{e=await staffEnter(v);}catch(err){ss.error='Sin conexión. Revisa tu internet.';renderAdmin();return;}
+      if(e&&e.role!=='Producción'){ss.error='Los administradores entran en admin.'+DOMAIN+' con su correo.';renderAdmin();return;}}
+    else e=state.employees.find(x=>x.code&&x.code.toUpperCase()===v);
     if(e){ss.code=e.code;ss.error='';ADM.tab='hoy';}else ss.error='Ese código no existe. Pídele el tuyo al dueño.';renderAdmin();};
   document.getElementById('staff-go').onclick=()=>go(inp.value);
   inp.onkeydown=ev=>{if(ev.key==='Enter')go(inp.value);};

@@ -56,14 +56,14 @@ PANELS.administrar=function(el){
   document.getElementById('add-emp').onclick=()=>{
     const name=document.getElementById('ne-name').value.trim();if(!name)return;
     const role=document.getElementById('ne-role').value,pre=role==='Producción'?'PRO':'ADM';let code;
-    do{code=pre+'-'+(100+Math.floor(Math.random()*900));}while(state.employees.some(e=>e.code===code));
+    do{code=pre+'-'+(CLOUD?rndCode(pre==='ADM'?6:4):(100+Math.floor(Math.random()*900)));}while(state.employees.some(e=>e.code===code));
     state.employees.push({name,role,code});save();
-    ADM.msg.emp=name+' ya está en el equipo. Su código es '+code+'.';renderAdmin();};
+    ADM.msg.emp=name+' ya está en el equipo. Su código es '+code+'.'+(CLOUD?(role==='Administrador'?' Que entre a admin.'+DOMAIN+', toque «Crea tu cuenta» y escriba ese código.':' Entra en equipo.'+DOMAIN+' con ese código.'):'');renderAdmin();};
   el.querySelectorAll('[data-emp-edit]').forEach(b=>b.onclick=()=>{ADM.empEdit=+b.dataset.empEdit;ADM.armEmp=null;renderAdmin();});
   el.querySelectorAll('[data-emp-cancel]').forEach(b=>b.onclick=()=>{ADM.empEdit=null;renderAdmin();});
   el.querySelectorAll('[data-emp-save]').forEach(b=>b.onclick=()=>{
     const e=state.employees[+b.dataset.empSave],n=document.getElementById('ee-name').value.trim(),r=document.getElementById('ee-role');
-    if(!n)return;e.name=n;if(r&&r.value!==e.role){e.role=r.value;e.code=(e.role==='Producción'?'PRO':'ADM')+e.code.slice(3);}
+    if(!n)return;e.name=n;if(r&&r.value!==e.role){e.role=r.value;const pre=e.role==='Producción'?'PRO':'ADM';e.code=CLOUD?pre+'-'+rndCode(pre==='ADM'?6:4):pre+e.code.slice(3);}
     save();ADM.empEdit=null;ADM.msg.emp='Guardado: '+n+'.';renderAdmin();});
   el.querySelectorAll('[data-emp-del]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.empDel;if(ADM.armEmp!==i){ADM.armEmp=i;renderAdmin();return;}

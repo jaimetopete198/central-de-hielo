@@ -28,9 +28,12 @@ function renderLookup(el){
     '<div class="card lookup"><label for="code-input">Tu código de cliente</label>'+
     '<div class="row"><input id="code-input" type="text" placeholder="Ej. MAR-482" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(cs.typed)+'"><button class="btn" id="lookup-btn">Entrar</button></div>'+
     (cs.error?'<div class="error" role="alert">'+esc(cs.error)+'</div>':'')+
-    '<div class="hint">¿Llegaste por QR? Entras solo. Para probar, toca un código: '+state.clients.map(c=>'<button class="code-chip" data-code="'+esc(c.code)+'">'+esc(c.code)+'</button>').join('')+'</div></div></div>';
+    (CLOUD?'<div class="hint">¿Llegaste por QR? Entras solo.</div>':'<div class="hint">¿Llegaste por QR? Entras solo. Para probar, toca un código: '+state.clients.map(c=>'<button class="code-chip" data-code="'+esc(c.code)+'">'+esc(c.code)+'</button>').join('')+'</div>')+'</div></div>';
   const inp=document.getElementById('code-input');
-  const go=v=>{const c=findClient(v);cs.typed=v;
+  const go=async v=>{cs.typed=v;let c=null;
+    if(CLOUD){const b=document.getElementById('lookup-btn');b.disabled=true;b.textContent='Buscando…';
+      try{c=await clientEnter(v);}catch(e){cs.error='Sin conexión. Revisa tu internet.';renderClient();return;}}
+    else c=findClient(v);
     if(c)Object.assign(cs,{code:c.code,error:'',view:'pedir',draft:null,confirmed:null,flash:'',autoDraft:null,autoMsg:'',armed:null});
     else cs.error='No encontramos ese código. Revisa tu QR o pregunta en mostrador.';
     renderClient();};

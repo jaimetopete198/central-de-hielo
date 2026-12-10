@@ -55,7 +55,7 @@ PANELS.calendario=function(el){
 
 function makeCode(name){
   const b=name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'CLI';
-  let code;do{code=b+'-'+(100+Math.floor(Math.random()*900));}while(findClient(code));return code;
+  let code;do{code=b+'-'+(CLOUD?rndCode(5):(100+Math.floor(Math.random()*900)));}while(findClient(code));return code;
 }
 function zones(){
   if(!state.zones)state.zones=ZONES.slice();

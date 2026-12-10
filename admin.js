@@ -35,6 +35,8 @@ function bindOrderActions(el){
 function renderAdmin(){
   const ad=document.getElementById('admin-view'),sf=document.getElementById('staff-view');if(!ad||!state||MODE==='cliente')return;
   if(VIEW==='staff'){ad.innerHTML='';renderStaff(sf);}
+  else if(CLOUD&&!CL.role){sf.innerHTML='';renderLogin(ad);}
+  else if(CLOUD){sf.innerHTML='';drawAdmin(ad,CL.role,CL.role==='Dueño'?state.employees.find(e=>e.role==='Dueño'):{name:''});}
   else{sf.innerHTML='';drawAdmin(ad,'Dueño',state.employees.find(e=>e.role==='Dueño'));}
 }
 function drawAdmin(el,role,who){
@@ -45,12 +47,13 @@ function drawAdmin(el,role,who){
   const h=new Date().getHours(),hi=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
   const first=who?who.name.split(' ')[0]:'';
   el.innerHTML='<div class="adm"><header class="a-top"><div><div class="date">'+esc(cap(new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})))+(OWNER()?'':' · Administrador')+'</div>'+
-    '<h1>'+hi+(first?', '+esc(first):'')+'</h1></div>'+(OWNER()?'':'<button class="link-out" id="staff-out">Cambiar código</button>')+'</header>'+
+    '<h1>'+hi+(first?', '+esc(first):'')+'</h1></div>'+(CLOUD&&MODE==='admin'?'<button class="link-out" id="cloud-out">Salir</button>':OWNER()?'':'<button class="link-out" id="staff-out">Cambiar código</button>')+'</header>'+
     '<nav class="tabs" aria-label="Secciones">'+tabs.map(t=>'<button data-tab="'+t[0]+'" class="'+(ADM.tab===t[0]?'active':'')+'"'+(ADM.tab===t[0]?' aria-current="page"':'')+'>'+svgIcon(t[2])+'<span class="tl">'+t[1]+'</span>'+
       (t[0]==='hoy'&&st.pend?'<em class="nb">'+st.pend+'</em>':'')+(t[0]==='clientes'&&low?'<em class="nb alert">'+low+'</em>':'')+'</button>').join('')+'</nav>'+
     '<section id="adm-panel"></section></div>';
   el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
   const so=document.getElementById('staff-out');if(so)so.onclick=staffLogout;
+  const co=document.getElementById('cloud-out');if(co)co.onclick=cloudSignOut;
   (PANELS[ADM.tab]||PANELS.hoy)(document.getElementById('adm-panel'));
 }
 
