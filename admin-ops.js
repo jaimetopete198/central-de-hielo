@@ -36,7 +36,7 @@ PANELS.produccion=function(el){
 PANELS.administrar=function(el){
   const me=ADM.msg.emp||'';delete ADM.msg.emp;
   const row=s=>{const p=state.prices[s];
-    return '<tr><td><div class="nm">Bolsa de '+s+' kg</div></td>'+
+    return '<tr><td><div class="nm"><span class="hide-m">Bolsa de </span>'+s+' kg</div></td>'+
       '<td class="num"><input class="price-in" type="number" min="0" step="0.5" id="price-'+s+'-venta" data-sz="'+s+'" data-k="venta" value="'+p.venta+'" aria-label="Precio de venta, bolsa de '+s+' kg"></td>'+
       '<td class="num"><input class="price-in" type="number" min="0" step="0.5" id="price-'+s+'-costo" data-sz="'+s+'" data-k="costo" value="'+p.costo+'" aria-label="Costo, bolsa de '+s+' kg"></td>'+
       '<td class="num" id="mg-'+s+'">'+money(p.venta-p.costo)+'</td></tr>';};

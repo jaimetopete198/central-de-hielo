@@ -51,6 +51,7 @@ Luego abre http://localhost:4180
 
 - `index.html`: la página
 - `base.css`, `admin.css`: estilos
+- `mobile.css`: ajustes solo para celular (barra de pestañas abajo, calendario con lista de la semana); la computadora no cambia
 - `core.js`: datos, cálculos y arranque
 - `client.js`, `client-more.js`: vista del cliente
 - `admin.js`, `admin-panels.js`, `admin-ops.js`: panel del dueño y del administrador

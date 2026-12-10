@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Panel del dueño: estructura y pantalla "Hoy" ===== */
 const ADM={tab:'hoy',calY:new Date().getFullYear(),calM:new Date().getMonth(),calSel:null,zone:'Centro',range:'semana',newClient:false,msg:{}};
-const TABS=[['hoy','Hoy'],['calendario','Calendario'],['clientes','Clientes'],['produccion','Producción'],['administrar','Administrar']];
+const TABS=[['hoy','Hoy','list'],['calendario','Calendario','cal'],['clientes','Clientes','pin'],['produccion','Producción','box'],['administrar','Administrar','tag']];
 function OWNER(){return ROLE==='Dueño';}
 let CUR_WHO='';
 const PANELS={};
@@ -46,7 +46,7 @@ function drawAdmin(el,role,who){
   const first=who?who.name.split(' ')[0]:'';
   el.innerHTML='<div class="adm"><header class="a-top"><div><div class="date">'+esc(cap(new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})))+(OWNER()?'':' · Administrador')+'</div>'+
     '<h1>'+hi+(first?', '+esc(first):'')+'</h1></div>'+(OWNER()?'':'<button class="link-out" id="staff-out">Cambiar código</button>')+'</header>'+
-    '<nav class="tabs" aria-label="Secciones">'+tabs.map(t=>'<button data-tab="'+t[0]+'" class="'+(ADM.tab===t[0]?'active':'')+'"'+(ADM.tab===t[0]?' aria-current="page"':'')+'>'+t[1]+
+    '<nav class="tabs" aria-label="Secciones">'+tabs.map(t=>'<button data-tab="'+t[0]+'" class="'+(ADM.tab===t[0]?'active':'')+'"'+(ADM.tab===t[0]?' aria-current="page"':'')+'>'+svgIcon(t[2])+'<span class="tl">'+t[1]+'</span>'+
       (t[0]==='hoy'&&st.pend?'<em class="nb">'+st.pend+'</em>':'')+(t[0]==='clientes'&&low?'<em class="nb alert">'+low+'</em>':'')+'</button>').join('')+'</nav>'+
     '<section id="adm-panel"></section></div>';
   el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));

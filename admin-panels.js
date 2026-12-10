@@ -24,11 +24,17 @@ PANELS.calendario=function(el){
         (x.pend?'<span class="cd-sub"'+(x.done?'':' style="margin-top:auto"')+'>'+x.pend+' por entregar</span>':'');
       else if(dist===1)body=x.done?'<span class="cd-gain">'+money(x.v)+'</span>':x.pend?'<span class="cd-sub" style="margin-top:auto">'+x.pend+' pend.</span>':'';
       else body=x.done?'<span class="cd-mini">'+moneyShort(x.v)+'</span>':x.pend?'<span class="cd-mini soft">'+x.pend+' pend.</span>':'';
-      return '<button class="cal-cell '+tier+(x.inM?'':' out')+(x.iso===t?' today':'')+(ADM.calSel===x.iso?' sel':'')+'" data-day="'+x.iso+'" aria-label="'+esc(dayLabel(x.iso))+'"><span class="cd-num">'+new Date(x.d).getDate()+'</span>'+body+'</button>';
+      return '<button class="cal-cell '+tier+(x.inM?'':' out')+(x.iso===t?' today':'')+(ADM.calSel===x.iso?' sel':'')+'" data-day="'+x.iso+'" aria-label="'+esc(dayLabel(x.iso))+'"><span class="cd-num">'+new Date(x.d).getDate()+'</span>'+body+(x.done||x.pend?'<i class="cd-dot'+(x.done?'':' pend')+'"></i>':'')+'</button>';
     }).join('')+'<div class="cal-week '+tier+'">'+(dist===0?'<span>Esta semana</span>':'')+'<b>'+(wV?(dist>1?moneyShort(wV):money(wV)):'—')+'</b>'+
       (dist===0?'<span>'+plural(wD,'entrega','entregas')+(wP?', '+wP+' por entregar':'')+'</span>':'')+'</div></div>';
   }
   grid+='</div>';
+  /* en celular: la semana en foco como lista grande debajo del mes */
+  const fw=info.slice(fIdx*7,fIdx*7+7),fwV=fw.reduce((a,x)=>a+x.v,0);
+  grid+='<div class="wk-list"><div class="sec-h"><h2>Semana del '+new Date(fw[0].d).getDate()+' al '+new Date(fw[6].d).getDate()+'</h2><span><b class="mono">'+money(fwV)+'</b></span></div>'+
+    fw.map(x=>'<button class="wk-item'+(ADM.calSel===x.iso?' sel':'')+(x.iso===t?' today':'')+'" data-day="'+x.iso+'"><span class="wk-d"><b>'+DOW[dowIdx(x.d)]+'</b>'+new Date(x.d).getDate()+'</span>'+
+      '<span class="wk-t">'+(x.done?plural(x.done,'entrega','entregas'):'')+(x.done&&x.pend?' · ':'')+(x.pend?x.pend+(x.iso>t?' por entregar':' pendientes'):'')+(!x.done&&!x.pend?'Sin pedidos':'')+'</span>'+
+      '<span class="wk-v">'+(x.done?money(x.v):'')+'</span></button>').join('')+'</div>';
   const sIso=ADM.calSel,sOs=(idx[sIso]||[]).slice().sort((a,b)=>a.ts-b.ts),sAu=sIso>t?autoFor(parseISO(sIso)):[],sv=val(sOs);
   const detail='<div class="section"><div class="sec-h"><h2>'+esc(dayLabel(sIso))+'</h2><span>'+plural(sOs.length+sAu.length,'pedido','pedidos')+(sv.n?', '+(own?'ganancia ':'ventas ')+money(sv.v):'')+'</span></div>'+
     sOs.map(o=>orow(o,sIso<=t?actFor(o):'')).join('')+
