@@ -26,7 +26,7 @@ El botón "Copiar enlace" de cada cliente da la dirección correcta para su QR.
 ## Perfiles
 
 - **Clientes** (pestaña Clientes): crear, editar y eliminar; zona (o una zona nueva), teléfono, dirección, si tiene congelador con sensor de peso o altura, y código propio u automático.
-- **Empleados** (Administrar → Equipo, solo el dueño): agregar, cambiar nombre o puesto (Producción o Administrador) y quitar. Al quitar a alguien su código deja de funcionar.
+- **Empleados** (Administrar → Equipo, solo el dueño): agregar con nombre y primer apellido (el código queda como `PRO-ROSAJI-201` o `ADM-CARLOSRU-3108`: puesto, nombre, dos letras del apellido y un número),, cambiar nombre o puesto (Producción o Administrador) y quitar. Al quitar a alguien su código deja de funcionar.
 
 ## Datos
 

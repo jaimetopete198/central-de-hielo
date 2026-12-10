@@ -172,7 +172,7 @@ function seed(){
     SIZES.forEach(s=>b[s]=Math.round(dem[s]*(d?1.04+R()*.14:.85)));
     production.push({ts:d?day+5*HOUR:Math.min(now,sod+5*HOUR),bags:b});
   }
-  const employees=[{name:'Jaime Topete',role:'Dueño',code:''},{name:'Rosa Jiménez',role:'Producción',code:'PRO-201'},{name:'Carlos Ruiz',role:'Administrador',code:'ADM-310'}];
+  const employees=[{name:'Jaime Topete',role:'Dueño',code:''},{name:'Rosa Jiménez',role:'Producción',code:'PRO-ROSAJI-201',surname:'Jiménez'},{name:'Carlos Ruiz',role:'Administrador',code:'ADM-CARLOSRU-3108',surname:'Ruiz'}];
   return {clients,employees,prices,orders,production,seq,autoRun:localISO(sod)};
 }
 

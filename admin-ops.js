@@ -45,7 +45,8 @@ PANELS.administrar=function(el){
       '<div class="save-msg" id="price-msg" role="status">Se guardan solos y aplican a pedidos nuevos.</div></div>'+
     '<div class="section"><div class="sec-h"><h2>Equipo</h2><span>Cada quien entra con su código</span></div>'+
       state.employees.map((e,i)=>empRow(e,i)).join('')+
-      '<div class="form-grid" style="margin-top:14px"><label class="field" for="ne-name"><span>Nombre</span><input id="ne-name" type="text" placeholder="Ej. Rosa Jiménez"></label>'+
+      '<div class="form-grid" style="margin-top:14px"><label class="field" for="ne-name"><span>Nombre</span><input id="ne-name" type="text" placeholder="Ej. Rosa"></label>'+
+      '<label class="field" for="ne-last"><span>Primer apellido</span><input id="ne-last" type="text" placeholder="Ej. Jiménez"></label>'+
       '<label class="field" for="ne-role"><span>Puesto</span><select id="ne-role"><option>Producción</option><option>Administrador</option></select></label></div>'+
       '<button class="btn block" id="add-emp">Agregar al equipo</button><div class="save-msg" role="status">'+esc(me)+'</div></div></div>'+dataSection();
   el.querySelectorAll('.price-in').forEach(inp=>inp.oninput=()=>{
@@ -54,16 +55,16 @@ PANELS.administrar=function(el){
     document.getElementById('mg-'+s).textContent=money(state.prices[s].venta-state.prices[s].costo);
     document.getElementById('price-msg').textContent='Guardado.';});
   document.getElementById('add-emp').onclick=()=>{
-    const name=document.getElementById('ne-name').value.trim();if(!name)return;
-    const role=document.getElementById('ne-role').value,pre=role==='Producción'?'PRO':'ADM';let code;
-    do{code=pre+'-'+(CLOUD?rndCode(pre==='ADM'?6:4):(100+Math.floor(Math.random()*900)));}while(state.employees.some(e=>e.code===code));
-    state.employees.push({name,role,code});save();
+    const first=document.getElementById('ne-name').value.trim(),last=document.getElementById('ne-last').value.trim();
+    if(!first){document.getElementById('ne-name').focus();return;}
+    const role=document.getElementById('ne-role').value,code=empCode(role==='Producción'?'PRO':'ADM',first,last),name=first+(last?' '+last:'');
+    state.employees.push({name,role,code,surname:last});save();
     ADM.msg.emp=name+' ya está en el equipo. Su código es '+code+'.'+(CLOUD?(role==='Administrador'?' Que entre a admin.'+DOMAIN+', toque «Crea tu cuenta» y escriba ese código.':' Entra en equipo.'+DOMAIN+' con ese código.'):'');renderAdmin();};
   el.querySelectorAll('[data-emp-edit]').forEach(b=>b.onclick=()=>{ADM.empEdit=+b.dataset.empEdit;ADM.armEmp=null;renderAdmin();});
   el.querySelectorAll('[data-emp-cancel]').forEach(b=>b.onclick=()=>{ADM.empEdit=null;renderAdmin();});
   el.querySelectorAll('[data-emp-save]').forEach(b=>b.onclick=()=>{
     const e=state.employees[+b.dataset.empSave],n=document.getElementById('ee-name').value.trim(),r=document.getElementById('ee-role');
-    if(!n)return;e.name=n;if(r&&r.value!==e.role){e.role=r.value;const pre=e.role==='Producción'?'PRO':'ADM';e.code=CLOUD?pre+'-'+rndCode(pre==='ADM'?6:4):pre+e.code.slice(3);}
+    if(!n)return;e.name=n;if(r&&r.value!==e.role){e.role=r.value;const pre=e.role==='Producción'?'PRO':'ADM';e.code=pre+e.code.slice(3);}
     save();ADM.empEdit=null;ADM.msg.emp='Guardado: '+n+'.';renderAdmin();});
   el.querySelectorAll('[data-emp-del]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.empDel;if(ADM.armEmp!==i){ADM.armEmp=i;renderAdmin();return;}
@@ -136,4 +137,12 @@ function bindDataSection(el){
     Object.assign(state,{clients:[],orders:[],production:[],seq:1000,employees:state.employees.filter(e=>e.role==='Dueño')});save();
     ADM.msg.data='Listo, empezaste en limpio. Da de alta tus clientes en la pestaña Clientes.';});
   document.getElementById('demo').onclick=arm('demo',()=>{state=seed();save();ADM.msg.data='Volvieron los datos de ejemplo.';});
+}
+
+/* Código del empleado: puesto + nombre + dos primeras letras del apellido + número (ej. PRO-ROSAJI-482) */
+function codePart(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase();}
+function empCode(pre,first,last){
+  const base=pre+'-'+(codePart(first.split(/\s+/)[0])||'EMP')+codePart(last).slice(0,2)+'-',n=pre==='ADM'?4:3;let code;
+  do{code=base+String(Math.floor(Math.random()*9*Math.pow(10,n-1))+Math.pow(10,n-1));}while(state.employees.some(e=>e.code===code));
+  return code;
 }
