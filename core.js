@@ -3,6 +3,27 @@
 const SIZES=[5,3,2,1];
 const STORE_KEY='centralHielo_v7';
 let VIEW='admin',ROLE='Dueño';
+
+/* ---- un dominio, tres entradas ----
+   cliente.centralice.app (y el dominio solo) -> clientes
+   admin.centralice.app -> dueño
+   equipo.centralice.app -> empleados
+   En cualquier otra dirección (GitHub, tu Mac) se ve el prototipo con los tres botones.
+   Para probar una entrada sin dominio: ?app=cliente, ?app=admin o ?app=equipo */
+const DOMAIN='centralice.app';
+function appMode(){
+  const p=new URLSearchParams(location.search).get('app');if(['cliente','admin','equipo'].includes(p))return p;
+  const h=location.hostname;
+  if(h.startsWith('admin.'))return 'admin';
+  if(h.startsWith('equipo.'))return 'equipo';
+  if(h.startsWith('cliente.')||h===DOMAIN||h==='www.'+DOMAIN)return 'cliente';
+  return 'demo';
+}
+const MODE=appMode();
+function clientLink(code){
+  if(location.hostname.endsWith(DOMAIN))return 'https://cliente.'+DOMAIN+'/?code='+encodeURIComponent(code);
+  return location.href.split('#')[0].split('?')[0]+'?app=cliente&code='+encodeURIComponent(code);
+}
 const MXN=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0,maximumFractionDigits:0});
 const DOW=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const DOW_LONG=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
@@ -171,6 +192,11 @@ function setView(v){
 }
 function boot(){
   state=load();runAuto();save();
+  if(MODE!=='demo'){
+    document.querySelector('.proto-bar').hidden=true;
+    document.title='Central de Hielo'+({admin:' · Panel',equipo:' · Equipo',cliente:''})[MODE];
+    setView({cliente:'client',admin:'admin',equipo:'staff'}[MODE]);return;
+  }
   ['client','admin','staff'].forEach(k=>document.getElementById('btn-view-'+k).onclick=()=>setView(k));
   renderClient();
   setView(new URLSearchParams(location.search).get('code')?'client':'admin');

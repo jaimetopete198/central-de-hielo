@@ -51,48 +51,85 @@ function makeCode(name){
   const b=name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'CLI';
   let code;do{code=b+'-'+(100+Math.floor(Math.random()*900));}while(findClient(code));return code;
 }
+function zones(){
+  if(!state.zones)state.zones=ZONES.slice();
+  state.clients.forEach(c=>{if(c.zone&&!state.zones.includes(c.zone))state.zones.push(c.zone);});
+  return state.zones;
+}
+function clientForm(c){
+  const isNew=!c,z=c?c.zone:ADM.zone,sens=c&&c.hasSensor?c.sensorType:'';
+  return '<div class="new-client"><div class="sec-h" style="margin-bottom:12px"><h2>'+(isNew?'Nuevo cliente':'Editar '+esc(c.name))+'</h2>'+(isNew?'':'<span class="p-code">'+esc(c.code)+'</span>')+'</div><div class="form-grid">'+
+    '<label class="field wide" for="nc-name"><span>Nombre o negocio</span><input id="nc-name" type="text" value="'+esc(c?c.name:'')+'" placeholder="Ej. Pastelería El Roble"></label>'+
+    '<label class="field" for="nc-zone"><span>Zona</span><select id="nc-zone">'+zones().map(x=>'<option'+(x===z?' selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="__new">+ Nueva zona</option></select></label>'+
+    '<label class="field" for="nc-newzone" id="nc-newzone-wrap" hidden><span>Nombre de la zona nueva</span><input id="nc-newzone" type="text" placeholder="Ej. Las Juntas"></label>'+
+    '<label class="field" for="nc-phone"><span>Teléfono</span><input id="nc-phone" type="tel" value="'+esc(c?c.phone:'')+'" placeholder="33 0000 0000"></label>'+
+    '<label class="field wide" for="nc-loc"><span>Dirección</span><input id="nc-loc" type="text" value="'+esc(c?c.location:'')+'" placeholder="Calle, número y colonia"></label>'+
+    '<label class="field" for="nc-sensor"><span>Congelador principal (60 bolsas de 5 kg)</span><select id="nc-sensor"><option value=""'+(sens?'':' selected')+'>No tiene sensor</option><option value="peso"'+(sens==='peso'?' selected':'')+'>Con sensor de peso</option><option value="altura"'+(sens==='altura'?' selected':'')+'>Con sensor de altura</option></select></label>'+
+    (isNew?'<label class="field" for="nc-code"><span>Código (si lo dejas vacío se crea solo)</span><input id="nc-code" type="text" placeholder="Ej. PAS-210" autocapitalize="characters" spellcheck="false"></label>':'')+
+    '</div><div class="row-btns"><button class="btn" id="nc-save">'+(isNew?'Crear cliente':'Guardar cambios')+'</button><button class="btn ghost" id="nc-cancel">Cancelar</button>'+
+    (!isNew&&OWNER()?'<button class="link-btn" id="nc-del" style="margin-left:auto;color:var(--ink-soft)">'+(ADM.armDel===c.code?'¿Seguro? Toca otra vez para eliminar':'Eliminar cliente')+'</button>':'')+
+    '</div><div class="save-msg" id="nc-msg"></div></div>';
+}
 PANELS.clientes=function(el){
   const msg=ADM.msg.client||'';delete ADM.msg.client;
-  const tabs=ZONES.map(z=>{const inZ=state.clients.filter(c=>c.zone===z),al=inZ.some(c=>c.hasSensor&&c.sensorPct<=ALERT_THRESHOLD);
+  const editing=ADM.clientForm&&ADM.clientForm!=='new'?findClient(ADM.clientForm):null;
+  if(ADM.clientForm&&ADM.clientForm!=='new'&&!editing)ADM.clientForm=null;
+  const zs=zones();if(!zs.includes(ADM.zone))ADM.zone=zs[0];
+  const tabs=zs.map(z=>{const inZ=state.clients.filter(c=>c.zone===z),al=inZ.some(c=>c.hasSensor&&c.sensorPct<=ALERT_THRESHOLD);
     return '<button data-z="'+esc(z)+'" class="'+(ADM.zone===z?'active':'')+'">'+esc(z)+'<span class="zn-count">'+inZ.length+'</span>'+(al?'<span class="zn-dot" title="Congelador bajo"></span>':'')+'</button>';}).join('');
-  const form=ADM.newClient?'<div class="new-client"><div class="form-grid">'+
-      '<label class="field wide" for="nc-name"><span>Nombre o negocio</span><input id="nc-name" type="text" placeholder="Ej. Pastelería El Roble"></label>'+
-      '<label class="field" for="nc-zone"><span>Zona</span><select id="nc-zone">'+ZONES.map(z=>'<option'+(z===ADM.zone?' selected':'')+'>'+esc(z)+'</option>').join('')+'</select></label>'+
-      '<label class="field" for="nc-phone"><span>Teléfono</span><input id="nc-phone" type="tel" placeholder="33 0000 0000"></label>'+
-      '<label class="field wide" for="nc-loc"><span>Dirección</span><input id="nc-loc" type="text" placeholder="Calle, número y colonia"></label></div>'+
-      '<div class="row-btns"><button class="btn" id="nc-save">Crear cliente</button><button class="btn ghost" id="nc-cancel">Cancelar</button></div><div class="save-msg" id="nc-msg"></div></div>':'';
   const cards=state.clients.filter(c=>c.zone===ADM.zone).map(c=>{
     const w=clientWeekly(c),stock=clientStock(c),ad=autoDays(c.auto);
     let gauge='';
     if(c.hasSensor){const low=c.sensorPct<=ALERT_THRESHOLD;
       gauge='<div class="gauge'+(low?' low':'')+'">'+ringSvg(c.sensorPct/100,56,7,low?'low':'')+'<div><div class="g-pct'+(low?' low':'')+'">'+c.sensorPct+'%</div>'+
-        '<div class="g-est">Congelador: ≈ '+Math.round(c.sensorPct/100*FRIDGE_CAPACITY)+' de '+FRIDGE_CAPACITY+' bolsas de 5 kg'+(low?'. Reabastecer':'')+'</div></div></div>';}
+        '<div class="g-est">Congelador, sensor de '+esc(c.sensorType)+': ≈ '+Math.round(c.sensorPct/100*FRIDGE_CAPACITY)+' de '+FRIDGE_CAPACITY+' bolsas de 5 kg'+(low?'. Reabastecer':'')+'</div></div></div>';}
     return '<div class="pcard"><div class="p-head"><div><div class="p-name">'+esc(c.name)+'</div><div class="p-loc">'+esc(c.location||'Sin dirección')+(c.phone?' · Tel. '+esc(c.phone):'')+'</div></div><div class="p-code">'+esc(c.code)+'</div></div>'+
       gauge+
       '<div class="two"><div><span>Bolsas por semana</span><b>'+w.bags.toFixed(0)+'</b></div><div><span>Ingreso por semana</span><b>'+money(w.income)+'</b></div></div>'+
       '<div><span class="stock-t">Le quedan'+(stock.when?' (dijo '+esc(dayLabel(localISO(stock.when)).toLowerCase())+')':'')+'</span><div class="stock-row">'+
         SIZES.map(s=>'<div class="stock-chip"><div class="sc-n">'+stock.q[s]+'</div><div class="sc-l">'+s+' kg</div></div>').join('')+'</div></div>'+
       '<div class="p-foot">'+(ad.length?'<span class="auto-on">Automático: '+ad.map(d=>DOW[d]).join(', ')+'</span>':'<span>Sin pedido automático</span>')+
-        '<button class="link-btn" data-copy="'+esc(c.code)+'">Copiar enlace</button></div></div>';
+        '<span class="row-btns"><button class="link-btn" data-edit="'+esc(c.code)+'">Editar</button><button class="link-btn" data-copy="'+esc(c.code)+'">Copiar enlace</button></span></div></div>';
   }).join('');
   el.innerHTML='<div class="zone-bar"><div class="zone-tabs" role="tablist" aria-label="Zonas">'+tabs+'</div>'+
-    (ADM.newClient?'':'<button class="btn sm" id="nc-open">'+svgIcon('plus')+'Nuevo cliente</button>')+'</div>'+
-    (msg?'<div class="flash" role="status">'+esc(msg)+'</div>':'')+form+
+    (ADM.clientForm?'':'<button class="btn sm" id="nc-open">'+svgIcon('plus')+'Nuevo cliente</button>')+'</div>'+
+    (msg?'<div class="flash" role="status">'+esc(msg)+(ADM.lastCode?' <button class="link-btn" data-copy="'+esc(ADM.lastCode)+'">Copiar enlace</button>':'')+'</div>':'')+
+    (ADM.clientForm?clientForm(editing):'')+
     (cards?'<div class="profile-grid">'+cards+'</div>':'<div class="empty">Sin clientes en esta zona.</div>')+
     '<p class="cal-note" style="margin-top:16px">El nivel del congelador es simulado. Con un sensor real de peso o altura se actualiza solo y avisa al bajar de '+ALERT_THRESHOLD+'%.</p>';
+  ADM.lastCode=null;
   el.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ADM.zone=b.dataset.z;renderAdmin();});
-  const op=document.getElementById('nc-open');if(op)op.onclick=()=>{ADM.newClient=true;renderAdmin();document.getElementById('nc-name').focus();};
-  const cc=document.getElementById('nc-cancel');if(cc)cc.onclick=()=>{ADM.newClient=false;renderAdmin();};
+  const openForm=v=>{ADM.clientForm=v;ADM.armDel=null;renderAdmin();const n=document.getElementById('nc-name');if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'});}};
+  const op=document.getElementById('nc-open');if(op)op.onclick=()=>openForm('new');
+  el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(b.dataset.edit));
+  const cc=document.getElementById('nc-cancel');if(cc)cc.onclick=()=>{ADM.clientForm=null;ADM.armDel=null;renderAdmin();};
+  const zsel=document.getElementById('nc-zone');if(zsel)zsel.onchange=()=>{document.getElementById('nc-newzone-wrap').hidden=zsel.value!=='__new';if(zsel.value==='__new')document.getElementById('nc-newzone').focus();};
+  const dl=document.getElementById('nc-del');
+  if(dl)dl.onclick=()=>{if(ADM.armDel!==editing.code){ADM.armDel=editing.code;renderAdmin();return;}
+    state.clients=state.clients.filter(c=>c.code!==editing.code);save();ADM.msg.client=editing.name+' se eliminó. Sus pedidos anteriores siguen en el historial.';ADM.clientForm=null;ADM.armDel=null;renderAdmin();};
   const sv=document.getElementById('nc-save');
   if(sv)sv.onclick=()=>{
-    const name=document.getElementById('nc-name').value.trim();
-    if(!name){document.getElementById('nc-msg').textContent='Escribe el nombre del cliente.';return;}
-    const code=makeCode(name),zone=document.getElementById('nc-zone').value;
-    state.clients.push({code,name,zone,phone:document.getElementById('nc-phone').value.trim(),location:document.getElementById('nc-loc').value.trim(),hasSensor:false});
-    save();Object.assign(ADM,{newClient:false,zone});ADM.msg.client='Listo: '+name+' tiene el código '+code+'. Copia su enlace para hacer su QR.';renderAdmin();renderClient();};
-  const base=location.href.split('#')[0].split('?')[0];
+    const out=t=>{document.getElementById('nc-msg').textContent=t;};
+    const name=document.getElementById('nc-name').value.trim();if(!name)return out('Escribe el nombre del cliente.');
+    let zone=document.getElementById('nc-zone').value;
+    if(zone==='__new'){zone=document.getElementById('nc-newzone').value.trim();if(!zone)return out('Escribe el nombre de la zona nueva.');if(!state.zones.includes(zone))state.zones.push(zone);}
+    const sens=document.getElementById('nc-sensor').value,data={name,zone,phone:document.getElementById('nc-phone').value.trim(),location:document.getElementById('nc-loc').value.trim(),hasSensor:!!sens,sensorType:sens||undefined};
+    if(editing){
+      if(sens&&!editing.hasSensor)data.sensorPct=100;
+      Object.assign(editing,data);
+      state.orders.forEach(o=>{if(o.code===editing.code)o.name=name;});
+      ADM.msg.client='Guardado: '+name+'.';
+    }else{
+      let code=document.getElementById('nc-code').value.trim().toUpperCase();
+      if(code&&!/^[A-Z0-9-]{3,12}$/.test(code))return out('El código solo puede llevar letras, números y guion (3 a 12).');
+      if(code&&findClient(code))return out('Ese código ya lo tiene otro cliente.');
+      code=code||makeCode(name);
+      state.clients.push(Object.assign({code,sensorPct:sens?100:undefined},data));
+      ADM.msg.client='Listo: '+name+' tiene el código '+code+'. Copia su enlace para hacer su QR.';ADM.lastCode=code;
+    }
+    save();Object.assign(ADM,{clientForm:null,zone});renderAdmin();renderClient();};
   el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
-    const url=base+'?code='+encodeURIComponent(b.dataset.copy);
+    const url=clientLink(b.dataset.copy);
     const done=()=>{b.textContent='Copiado';setTimeout(()=>{b.textContent='Copiar enlace';},1400);};
     try{navigator.clipboard.writeText(url).then(done,()=>{b.textContent=url;});}catch(e){b.textContent=url;}});
 };

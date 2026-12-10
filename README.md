@@ -11,7 +11,22 @@ Sistema de pedidos para el negocio de hielo en bolsa (5, 3, 2 y 1 kg).
 | Administrador | Código `ADM-…` | Hoy, Calendario, Clientes y Producción; ve ventas, no costos ni ganancia |
 | Dueño | Panel principal | Todo, más Administrar (precios, equipo y datos) |
 
-El enlace de cada cliente es `https://<la página>/?code=SU-CODIGO`. Con ese enlace se hace su QR.
+## Un dominio, tres entradas
+
+| Dirección | Para quién |
+|---|---|
+| `cliente.centralice.app/?code=SU-CODIGO` | Clientes (el enlace de su QR) |
+| `admin.centralice.app` | Dueño |
+| `equipo.centralice.app` | Empleados |
+
+La página detecta la dirección y muestra solo lo que le toca a cada quien. En cualquier otra dirección (GitHub Pages o tu Mac) se ve el prototipo con los tres botones. Para probar una entrada sin el dominio: `?app=cliente`, `?app=admin` o `?app=equipo`.
+
+El botón "Copiar enlace" de cada cliente da la dirección correcta para su QR.
+
+## Perfiles
+
+- **Clientes** (pestaña Clientes): crear, editar y eliminar; zona (o una zona nueva), teléfono, dirección, si tiene congelador con sensor de peso o altura, y código propio u automático.
+- **Empleados** (Administrar → Equipo, solo el dueño): agregar, cambiar nombre o puesto (Producción o Administrador) y quitar. Al quitar a alguien su código deja de funcionar.
 
 ## Datos
 
@@ -43,4 +58,6 @@ Luego abre http://localhost:4180
 
 ## Siguiente paso
 
-Conectar una base de datos compartida (por ejemplo Supabase, que tiene plan gratis con Postgres). Así todos los aparatos ven los mismos pedidos al momento, cada quien entra con su cuenta y los datos quedan guardados fuera del navegador.
+1. Mover el hospedaje a Cloudflare Pages o Vercel (aceptan varios subdominios en un mismo proyecto) y apuntar `cliente`, `admin` y `equipo` del dominio.
+2. Agregar contraseña al panel del dueño y a los empleados.
+3. Conectar una base de datos compartida (por ejemplo Supabase, que tiene plan gratis con Postgres). Así todos los aparatos ven los mismos pedidos al momento, cada quien entra con su cuenta y los datos quedan guardados fuera del navegador.

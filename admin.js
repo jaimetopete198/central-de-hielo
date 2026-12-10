@@ -33,7 +33,7 @@ function bindOrderActions(el){
 }
 
 function renderAdmin(){
-  const ad=document.getElementById('admin-view'),sf=document.getElementById('staff-view');if(!ad||!state)return;
+  const ad=document.getElementById('admin-view'),sf=document.getElementById('staff-view');if(!ad||!state||MODE==='cliente')return;
   if(VIEW==='staff'){ad.innerHTML='';renderStaff(sf);}
   else{sf.innerHTML='';drawAdmin(ad,'Dueño',state.employees.find(e=>e.role==='Dueño'));}
 }

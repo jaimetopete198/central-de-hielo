@@ -44,7 +44,7 @@ PANELS.administrar=function(el){
       '<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Bolsa</th><th class="num">Venta</th><th class="num">Costo</th><th class="num">Ganas</th></tr></thead><tbody>'+SIZES.map(row).join('')+'</tbody></table></div>'+
       '<div class="save-msg" id="price-msg" role="status">Se guardan solos y aplican a pedidos nuevos.</div></div>'+
     '<div class="section"><div class="sec-h"><h2>Equipo</h2><span>Cada quien entra con su código</span></div>'+
-      state.employees.map(e=>'<div class="orow"><div class="who"><b>'+esc(e.name)+'</b><div class="meta2">'+esc(e.role)+(e.role==='Producción'?': ve los pedidos de hoy, sin precios':e.role==='Administrador'?': ve todo menos precios, costos y equipo':'')+'</div></div>'+(e.code?'<span class="p-code">'+esc(e.code)+'</span>':'')+'</div>').join('')+
+      state.employees.map((e,i)=>empRow(e,i)).join('')+
       '<div class="form-grid" style="margin-top:14px"><label class="field" for="ne-name"><span>Nombre</span><input id="ne-name" type="text" placeholder="Ej. Rosa Jiménez"></label>'+
       '<label class="field" for="ne-role"><span>Puesto</span><select id="ne-role"><option>Producción</option><option>Administrador</option></select></label></div>'+
       '<button class="btn block" id="add-emp">Agregar al equipo</button><div class="save-msg" role="status">'+esc(me)+'</div></div></div>'+dataSection();
@@ -59,8 +59,27 @@ PANELS.administrar=function(el){
     do{code=pre+'-'+(100+Math.floor(Math.random()*900));}while(state.employees.some(e=>e.code===code));
     state.employees.push({name,role,code});save();
     ADM.msg.emp=name+' ya está en el equipo. Su código es '+code+'.';renderAdmin();};
+  el.querySelectorAll('[data-emp-edit]').forEach(b=>b.onclick=()=>{ADM.empEdit=+b.dataset.empEdit;ADM.armEmp=null;renderAdmin();});
+  el.querySelectorAll('[data-emp-cancel]').forEach(b=>b.onclick=()=>{ADM.empEdit=null;renderAdmin();});
+  el.querySelectorAll('[data-emp-save]').forEach(b=>b.onclick=()=>{
+    const e=state.employees[+b.dataset.empSave],n=document.getElementById('ee-name').value.trim(),r=document.getElementById('ee-role');
+    if(!n)return;e.name=n;if(r&&r.value!==e.role){e.role=r.value;e.code=(e.role==='Producción'?'PRO':'ADM')+e.code.slice(3);}
+    save();ADM.empEdit=null;ADM.msg.emp='Guardado: '+n+'.';renderAdmin();});
+  el.querySelectorAll('[data-emp-del]').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.empDel;if(ADM.armEmp!==i){ADM.armEmp=i;renderAdmin();return;}
+    const e=state.employees.splice(i,1)[0];save();ADM.armEmp=null;ADM.msg.emp=e.name+' ya no tiene acceso. Su código '+e.code+' dejó de funcionar.';renderAdmin();});
   bindDataSection(el);
 };
+function empRow(e,i){
+  const desc=e.role==='Producción'?'Ve los pedidos de hoy, sin precios':e.role==='Administrador'?'Ve todo menos precios, costos y equipo':'Ve todo';
+  if(ADM.empEdit===i)return '<div class="new-client" style="margin:10px 0"><div class="form-grid">'+
+    '<label class="field" for="ee-name"><span>Nombre</span><input id="ee-name" type="text" value="'+esc(e.name)+'"></label>'+
+    (e.role==='Dueño'?'':'<label class="field" for="ee-role"><span>Puesto</span><select id="ee-role">'+['Producción','Administrador'].map(r=>'<option'+(r===e.role?' selected':'')+'>'+r+'</option>').join('')+'</select></label>')+'</div>'+
+    '<div class="row-btns"><button class="btn sm" data-emp-save="'+i+'">Guardar</button><button class="btn sm ghost" data-emp-cancel>Cancelar</button>'+
+    (e.role==='Dueño'?'':'<button class="link-btn" data-emp-del="'+i+'" style="margin-left:auto;color:var(--ink-soft)">'+(ADM.armEmp===i?'¿Seguro? Toca otra vez':'Quitar del equipo')+'</button>')+'</div></div>';
+  return '<div class="orow"><div class="who"><b>'+esc(e.name)+'</b><div class="meta2">'+esc(e.role)+' · '+desc+'</div></div>'+
+    (e.code?'<span class="p-code">'+esc(e.code)+'</span>':'')+'<button class="link-btn" data-emp-edit="'+i+'">Editar</button></div>';
+}
 
 /* ===== Respaldo y descarga de datos ===== */
 function csvCell(v){v=v==null?'':String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
