@@ -70,7 +70,10 @@ create policy emp_ins  on public.employees for insert to authenticated with chec
 create policy emp_upd  on public.employees for update to authenticated using (public.my_role() = 'Dueño') with check (public.my_role() = 'Dueño');
 create policy emp_del  on public.employees for delete to authenticated using (public.my_role() = 'Dueño' and k <> 'DUENO');
 
+grant usage on schema public to anon, authenticated;
 revoke all on public.clients, public.orders, public.production, public.settings, public.employees from anon;
+grant select, insert, update, delete on public.clients, public.orders, public.production, public.settings to authenticated;
+grant insert, update, delete on public.employees to authenticated;
 revoke select on public.employees from authenticated;
 grant select (k, data, updated_at) on public.employees to authenticated;
 

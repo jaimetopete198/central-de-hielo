@@ -225,7 +225,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
 /* nube: aviso de guardado y entrada del panel */
 #cloud-status{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:9px 14px;border-radius:12px;box-shadow:0 8px 24px -12px rgba(0,0,0,.4)}
-.login input{display:block}
+.login input{display:block;text-transform:none;font-family:inherit;letter-spacing:0}
+.login input#li-code{text-transform:uppercase;font-family:var(--mono)}
 .login-p{font-size:14.5px;line-height:1.5;margin:0 0 16px}
 .login-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
 .loading{color:var(--ink-soft);font-size:14px;padding:40px 0;text-align:center}

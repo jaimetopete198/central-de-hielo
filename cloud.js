@@ -154,7 +154,8 @@ async function afterLogin(session){
 function renderLogin(el){
   const m=CL.auth,f=(id,lbl,type,ac,ph)=>'<label for="'+id+'">'+lbl+'</label><input id="'+id+'" type="'+type+'" autocomplete="'+ac+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:100%;margin:6px 0 14px">';
   let body;
-  if(m==='nobody')body='<p class="login-p">Entraste como <b>'+esc(CL.email)+'</b>, pero ese correo todavía no tiene acceso al panel. Pídele al dueño tu código de invitación y crea tu cuenta con él.</p><button class="btn block" id="li-out">Salir</button>';
+  if(m==='nobody')body='<p class="login-p">Entraste como <b>'+esc(CL.email)+'</b>, pero esa cuenta todavía no tiene acceso al panel. Si eres administrador, escribe el código que te dio el dueño.</p>'+
+    f('li-code','Código de invitación','text','off','Ej. ADM-7K4M2Q')+'<button class="btn block" id="li-go">Usar código</button><div class="login-links"><button class="link-btn" id="li-out">Salir</button></div>';
   else if(m==='reset')body=f('li-pass','Contraseña nueva','password','new-password','Mínimo 8 caracteres')+'<button class="btn block" id="li-go">Guardar contraseña</button>';
   else body=f('li-email','Correo','email','username','tu@correo.com')+
     (m==='forgot'?'':f('li-pass','Contraseña','password',m==='up'?'new-password':'current-password',m==='up'?'Mínimo 8 caracteres':''))+
@@ -174,11 +175,14 @@ function renderLogin(el){
     CL.authErr='';CL.msg='';go.disabled=true;go.textContent='Un momento…';
     const email=val('li-email'),pass=document.getElementById('li-pass')?document.getElementById('li-pass').value:'';
     try{
+      if(m==='nobody'){const r=await CL.sb.rpc('claim_invite',{p_code:val('li-code')});if(r.error)throw r.error;
+        if(!r.data||!['Dueño','Administrador'].includes(r.data))throw new Error('Ese código no es válido o ya se usó.');
+        const {data}=await CL.sb.auth.getSession();await afterLogin(data.session);return;}
       if(m==='in'){const {data,error}=await CL.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await afterLogin(data.session);return;}
       if(m==='up'){if(pass.length<8)throw new Error('La contraseña debe tener al menos 8 caracteres.');
         CL.invite=val('li-code');const {data,error}=await CL.sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin}});if(error)throw error;
         if(data.session){await afterLogin(data.session);return;}
-        CL.auth='in';CL.msg='Te mandamos un correo para confirmar tu cuenta. Ábrelo y luego entra aquí.';}
+        CL.auth='in';CL.msg='Te mandamos un correo para confirmar tu cuenta. Ábrelo desde este mismo aparato y entrarás solo.';}
       if(m==='forgot'){const {error}=await CL.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;
         CL.auth='in';CL.msg='Si ese correo tiene cuenta, te llegó un enlace para poner una contraseña nueva.';}
       if(m==='reset'){if(pass.length<8)throw new Error('La contraseña debe tener al menos 8 caracteres.');
@@ -225,7 +229,7 @@ async function start(){
     else renderAdmin();
   }else if(MODE==='cliente'){
     const code=new URLSearchParams(location.search).get('code');
-    if(code){try{const c=await clientEnter(code);if(c)cs.code=c.code;}catch(e){cs.error='Sin conexión. Revisa tu internet.';}}
+    if(code){try{const c=await clientEnter(code);if(c)cs.code=c.code;else{cs.typed=code;cs.error='No encontramos ese código. Revisa tu QR o pregunta en mostrador.';}}catch(e){cs.error='Sin conexión. Revisa tu internet.';}}
     renderClient();
   }else renderAdmin();
 }

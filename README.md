@@ -30,7 +30,15 @@ El botón "Copiar enlace" de cada cliente da la dirección correcta para su QR.
 
 ## Datos
 
-Hoy los datos se guardan **en el navegador de cada aparato**. Sirve para probar, pero el pedido que hace un cliente en su celular no le llega al dueño en otra computadora. Para eso falta conectar una base de datos en línea (ver "Siguiente paso").
+En **centralice.app** los datos viven en **Supabase** (proyecto `central-de-hielo`): todos los aparatos ven lo mismo y los cambios aparecen solos en el panel. En cualquier otra dirección (GitHub Pages, `pages.dev` o tu Mac) la página es el prototipo y guarda en el navegador.
+
+- `config.js`: dirección del proyecto y llave pública (es pública a propósito; la seguridad la ponen las reglas de la base).
+- `cloud.js`: guarda y lee en Supabase; el resto de la app no sabe de dónde vienen los datos.
+- `supabase/schema.sql` y `supabase/owner.sql`: tablas, reglas y funciones. Se pueden volver a correr en el editor SQL sin romper nada.
+
+**Entrar:** el dueño y los administradores usan correo y contraseña en `admin.centralice.app` (los administradores crean su cuenta con el código `ADM-…` que les da el dueño). Producción entra con su código en `equipo.centralice.app`. Los clientes, con su QR.
+
+Para probar la nube en tu Mac: `?app=admin&cloud=1`.
 
 En **Administrar → Tus datos** puedes:
 
@@ -59,6 +67,5 @@ Luego abre http://localhost:4180
 
 ## Siguiente paso
 
-1. Mover el hospedaje a Cloudflare Pages o Vercel (aceptan varios subdominios en un mismo proyecto) y apuntar `cliente`, `admin` y `equipo` del dominio.
-2. Agregar contraseña al panel del dueño y a los empleados.
-3. Conectar una base de datos compartida (por ejemplo Supabase, que tiene plan gratis con Postgres). Así todos los aparatos ven los mismos pedidos al momento, cada quien entra con su cuenta y los datos quedan guardados fuera del navegador.
+1. Hospedaje: Cloudflare Pages (proyecto `central-de-hielo`, se publica solo con cada cambio en `main`).
+2. Para invitar administradores hace falta un remitente de correo propio en Supabase (por ejemplo Resend, gratis): el correo gratuito de Supabase solo llega a la cuenta del dueño.
