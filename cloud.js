@@ -210,7 +210,7 @@ function loadScript(src){return new Promise((ok,ko)=>{const s=document.createEle
 async function start(){
   if(!CLOUD){boot();return;}
   save=cloudSave;
-  nextId=()=>'P-'+Date.now().toString(36).toUpperCase()+rndCode(2);
+  nextId=()=>{let id;do{id='P-'+rndCode(5);}while(state.orders.some(o=>o.id===id));return id;};
   runAuto=()=>{};
   state=emptyState();snapAll();
   document.querySelector('.proto-bar').hidden=true;
