@@ -155,11 +155,11 @@ function renderLogin(el){
   const m=CL.auth,f=(id,lbl,type,ac,ph)=>'<label for="'+id+'">'+lbl+'</label><input id="'+id+'" type="'+type+'" autocomplete="'+ac+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:100%;margin:6px 0 14px">';
   let body;
   if(m==='nobody')body='<p class="login-p">Entraste como <b>'+esc(CL.email)+'</b>, pero esa cuenta todavía no tiene acceso al panel. Si eres administrador, escribe el código que te dio el dueño.</p>'+
-    f('li-code','Código de invitación','text','off','Ej. ADM-CARLOSRU-3108')+'<button class="btn block" id="li-go">Usar código</button><div class="login-links"><button class="link-btn" id="li-out">Salir</button></div>';
+    f('li-code','Código de invitación','text','off','Ej. ADM-CARLOSRU')+'<button class="btn block" id="li-go">Usar código</button><div class="login-links"><button class="link-btn" id="li-out">Salir</button></div>';
   else if(m==='reset')body=f('li-pass','Contraseña nueva','password','new-password','Mínimo 8 caracteres')+'<button class="btn block" id="li-go">Guardar contraseña</button>';
   else body=f('li-email','Correo','email','username','tu@correo.com')+
     (m==='forgot'?'':f('li-pass','Contraseña','password',m==='up'?'new-password':'current-password',m==='up'?'Mínimo 8 caracteres':''))+
-    (m==='up'?f('li-code','Código de invitación (si eres administrador)','text','off','Ej. ADM-CARLOSRU-3108'):'')+
+    (m==='up'?f('li-code','Código de invitación (si eres administrador)','text','off','Ej. ADM-CARLOSRU'):'')+
     '<button class="btn block" id="li-go">'+({in:'Entrar',up:'Crear cuenta',forgot:'Mandarme el enlace'})[m]+'</button>';
   const links=m==='in'?'<button class="link-btn" data-m="up">¿Primera vez? Crea tu cuenta</button><button class="link-btn" data-m="forgot">Olvidé mi contraseña</button>':
     (m==='up'||m==='forgot')?'<button class="link-btn" data-m="in">Ya tengo cuenta</button>':'';

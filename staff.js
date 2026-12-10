@@ -14,7 +14,7 @@ function staffLookup(el){
   const staff=state.employees.filter(e=>e.code);
   el.innerHTML='<div class="cw"><div class="brand"><div class="mark">H</div><div><h1>Central de Hielo</h1><span>Entrada del equipo</span></div></div>'+
     '<div class="card lookup"><label for="staff-code">Tu código de empleado</label>'+
-    '<div class="row"><input id="staff-code" type="text" placeholder="Ej. PRO-ROSAJI-201" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(ss.typed)+'"><button class="btn" id="staff-go">Entrar</button></div>'+
+    '<div class="row"><input id="staff-code" type="text" placeholder="Ej. PRO-ROSAJI" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(ss.typed)+'"><button class="btn" id="staff-go">Entrar</button></div>'+
     (ss.error?'<div class="error" role="alert">'+esc(ss.error)+'</div>':'')+
     (CLOUD?'':'<div class="hint">Para probar: '+staff.map(e=>'<button class="code-chip" data-code="'+esc(e.code)+'">'+esc(e.code)+'</button> '+esc(e.role)).join(' · ')+'</div>')+'</div></div>';
   const inp=document.getElementById('staff-code');

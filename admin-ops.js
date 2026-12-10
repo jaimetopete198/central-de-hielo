@@ -139,10 +139,11 @@ function bindDataSection(el){
   document.getElementById('demo').onclick=arm('demo',()=>{state=seed();save();ADM.msg.data='Volvieron los datos de ejemplo.';});
 }
 
-/* Código del empleado: puesto + nombre + dos primeras letras del apellido + número (ej. PRO-ROSAJI-482) */
+/* Código del empleado: puesto + nombre + dos primeras letras del apellido (ej. PRO-ROSAJI, ADM-CARLOSRU).
+   Si ya existe, se agrega la siguiente letra del apellido; si se acaban, un número. */
 function codePart(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase();}
 function empCode(pre,first,last){
-  const base=pre+'-'+(codePart(first.split(/\s+/)[0])||'EMP')+codePart(last).slice(0,2)+'-',n=pre==='ADM'?4:3;let code;
-  do{code=base+String(Math.floor(Math.random()*9*Math.pow(10,n-1))+Math.pow(10,n-1));}while(state.employees.some(e=>e.code===code));
-  return code;
+  const f=codePart(first.split(/\s+/)[0])||'EMP',l=codePart(last),taken=c=>state.employees.some(e=>e.code===c);
+  for(let n=Math.min(2,l.length);n<=l.length;n++){const c=pre+'-'+f+l.slice(0,n);if((pre!=='ADM'||c.length>=9)&&!taken(c))return c;}
+  let i=2,c;do{c=pre+'-'+f+l+i++;}while(taken(c));return c;
 }
