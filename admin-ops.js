@@ -45,20 +45,24 @@ PANELS.administrar=function(el){
       '<div class="save-msg" id="price-msg" role="status">Se guardan solos y aplican a pedidos nuevos.</div></div>'+
     '<div class="section"><div class="sec-h"><h2>Equipo</h2><span>Cada quien entra con su código</span></div>'+
       state.employees.map((e,i)=>empRow(e,i)).join('')+
-      '<div class="form-grid" style="margin-top:14px"><label class="field" for="ne-name"><span>Nombre</span><input id="ne-name" type="text" placeholder="Ej. Rosa"></label>'+
+      (me?'<div class="save-msg" role="status" style="margin-top:12px">'+esc(me)+'</div>':'')+
+      '<details class="mini" id="add-box"'+(ADM.openAdd?' open':'')+'><summary>Agregar a alguien al equipo</summary><div class="mini-body">'+
+      '<div class="form-grid"><label class="field" for="ne-name"><span>Nombre</span><input id="ne-name" type="text" placeholder="Ej. Rosa"></label>'+
       '<label class="field" for="ne-last"><span>Primer apellido</span><input id="ne-last" type="text" placeholder="Ej. Jiménez"></label>'+
       '<label class="field" for="ne-role"><span>Puesto</span><select id="ne-role"><option>Producción</option><option>Administrador</option></select></label></div>'+
-      '<button class="btn block" id="add-emp">Agregar al equipo</button><div class="save-msg" role="status">'+esc(me)+'</div></div></div>'+dataSection();
+      '<button class="btn block" id="add-emp">Agregar al equipo</button></div></details></div></div>'+dataSection()+linksNote();
   el.querySelectorAll('.price-in').forEach(inp=>inp.oninput=()=>{
     const s=inp.dataset.sz,v=parseFloat(inp.value);if(isNaN(v)||v<0)return;
     state.prices[s][inp.dataset.k]=v;save();
     document.getElementById('mg-'+s).textContent=money(state.prices[s].venta-state.prices[s].costo);
     document.getElementById('price-msg').textContent='Guardado.';});
+  const ab=document.getElementById('add-box'),db=document.getElementById('data-box');
+  if(ab)ab.ontoggle=()=>{ADM.openAdd=ab.open;};if(db)db.ontoggle=()=>{ADM.openData=db.open;};
   document.getElementById('add-emp').onclick=()=>{
     const first=document.getElementById('ne-name').value.trim(),last=document.getElementById('ne-last').value.trim();
     if(!first){document.getElementById('ne-name').focus();return;}
     const role=document.getElementById('ne-role').value,code=empCode(role==='Producción'?'PRO':'ADM',first,last),name=first+(last?' '+last:'');
-    state.employees.push({name,role,code,surname:last});save();
+    state.employees.push({name,role,code,surname:last});save();ADM.openAdd=false;
     ADM.msg.emp=name+' ya está en el equipo. Su código es '+code+'.'+(CLOUD?(role==='Administrador'?' Que entre a admin.'+DOMAIN+', toque «Crea tu cuenta» y escriba ese código.':' Entra en equipo.'+DOMAIN+' con ese código.'):'');renderAdmin();};
   el.querySelectorAll('[data-emp-edit]').forEach(b=>b.onclick=()=>{ADM.empEdit=+b.dataset.empEdit;ADM.armEmp=null;renderAdmin();});
   el.querySelectorAll('[data-emp-cancel]').forEach(b=>b.onclick=()=>{ADM.empEdit=null;renderAdmin();});
@@ -109,14 +113,19 @@ function exportProduction(){
 }
 function dataSection(){
   const m=ADM.msg.data||'';delete ADM.msg.data;
-  return '<div class="section"><div class="sec-h"><h2>Tus datos</h2><span>'+plural(state.orders.length,'pedido','pedidos')+', '+plural(state.clients.length,'cliente','clientes')+'</span></div>'+
-    '<p class="cal-note" style="margin:6px 0 14px">Descarga tus tablas para abrirlas en Excel o guárdalas como respaldo. Conviene bajar un respaldo cada semana.</p>'+
+  return '<details class="mini mini-data" id="data-box"'+(ADM.openData||m||ADM.armWipe?' open':'')+'><summary>Respaldos y datos <span>'+plural(state.orders.length,'pedido','pedidos')+', '+plural(state.clients.length,'cliente','clientes')+'</span></summary><div class="mini-body">'+
+    '<p class="cal-note" style="margin:0 0 14px">Descarga tus tablas para abrirlas en Excel o guárdalas como respaldo. Conviene bajar un respaldo cada semana.</p>'+
     '<div class="dl-grid"><button class="btn ghost" data-dl="orders">Pedidos (Excel)</button><button class="btn ghost" data-dl="clients">Clientes (Excel)</button>'+
     '<button class="btn ghost" data-dl="prod">Producción (Excel)</button><button class="btn" data-dl="json">Respaldo completo</button></div>'+
     '<div class="row-btns" style="margin-top:14px"><label class="link-btn" for="restore-file" style="cursor:pointer">Restaurar un respaldo</label><input type="file" id="restore-file" accept=".json,application/json" hidden>'+
     '<button class="link-btn" id="wipe" style="color:var(--ink-soft)">'+(ADM.armWipe==='wipe'?'¿Seguro? Se borran clientes, pedidos y producción. Toca otra vez':'Empezar en limpio (sin datos de ejemplo)')+'</button>'+
     '<button class="link-btn" id="demo" style="color:var(--ink-soft)">'+(ADM.armWipe==='demo'?'¿Seguro? Se reemplaza todo. Toca otra vez':'Volver a los datos de ejemplo')+'</button></div>'+
-    '<div class="save-msg" id="data-msg" role="status">'+esc(m)+'</div></div>';
+    '<div class="save-msg" id="data-msg" role="status">'+esc(m)+'</div></div></details>';
+}
+/* enlaces de cada entrada, en chiquito, por si se olvidan */
+function linksNote(){
+  const L=[['Administradores','admin.'+DOMAIN,'correo y contraseña'],['Producción','equipo.'+DOMAIN,'con su código'],['Clientes','cliente.'+DOMAIN,'cada cliente tiene su enlace en Clientes → Copiar enlace']];
+  return '<div class="links-note"><div class="ln-h">Enlaces</div>'+L.map(l=>'<div class="ln-r"><span>'+l[0]+'</span><a href="https://'+l[1]+'" target="_blank" rel="noopener">'+l[1]+'</a><em>'+l[2]+'</em></div>').join('')+'</div>';
 }
 function bindDataSection(el){
   const msg=t=>{document.getElementById('data-msg').textContent=t;};
