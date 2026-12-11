@@ -5,8 +5,11 @@ PANELS.produccion=function(el){
   const msg=ADM.msg.prod||'';delete ADM.msg.prod;
   const wk=ADM.range==='semana',rows=[],K=OWNER()?'profit':'rev';let rev=0,cost=0;
   if(wk){for(let i=6;i>=0;i--){const d=addDays(sod,-i),st=statsOf((idx[localISO(d)]||[]).filter(o=>o.status==='entregado'));rev+=st.rev;cost+=st.cost;rows.push({l:i?shortDay(d):'Hoy',v:st[K],now:!i});}}
-  else{for(let w=3;w>=0;w--){let p=0;for(let i=0;i<7;i++){const d=addDays(sod,-(w*7+i)),st=statsOf((idx[localISO(d)]||[]).filter(o=>o.status==='entregado'));rev+=st.rev;cost+=st.cost;p+=st[K];}
-    rows.push({l:w?'Hace '+w+' sem.':'Últimos 7 días',v:p,now:!w});}}
+  else{ /* 4 semanas iguales de 7 días, de la más vieja (Sem 1) a la más reciente (Sem 4) */
+    const fd=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short'}).replace('.','');
+    for(let w=3;w>=0;w--){let p=0;for(let i=0;i<7;i++){const d=addDays(sod,-(w*7+i)),st=statsOf((idx[localISO(d)]||[]).filter(o=>o.status==='entregado'));rev+=st.rev;cost+=st.cost;p+=st[K];}
+      const a=addDays(sod,-(w*7+6)),b=addDays(sod,-w*7),same=new Date(a).getMonth()===new Date(b).getMonth();
+      rows.push({l:'Sem '+(4-w),sub:same?new Date(a).getDate()+'–'+fd(b):fd(a)+' – '+fd(b),v:p,wk:true});}}
   const mx=Math.max(1,...rows.map(r=>r.v)),profit=rev-cost;
   el.innerHTML='<div class="grid-2"><div class="section">'+
       '<div class="sec-h"><h2>Producción de hoy</h2></div>'+
@@ -20,7 +23,7 @@ PANELS.produccion=function(el){
       (OWNER()?'<div class="fin"><div><span>Ventas</span><b>'+money(rev)+'</b></div><div><span>Costo</span><b>'+money(cost)+'</b></div><div><span>Ganancia</span><b>'+money(profit)+'</b></div></div>'
         :'<div class="fin"><div><span>Ventas</span><b>'+money(rev)+'</b></div></div>')+
       '<div class="sub-title">'+(OWNER()?'Ganancia':'Ventas')+' '+(wk?'por día':'por semana')+'</div>'+
-      rows.map(r=>'<div class="brow'+(r.now?' now':'')+'"><div class="nm">'+esc(r.l)+'</div><div class="bar"><i style="width:'+(Math.max(0,r.v)/mx*100).toFixed(1)+'%"></i></div><div class="v">'+money(r.v)+'</div></div>').join('')+
+      rows.map(r=>'<div class="brow'+(r.now?' now':'')+(r.wk?' wk':'')+'"><div class="nm">'+esc(r.l)+(r.sub?'<small>'+esc(r.sub)+'</small>':'')+'</div><div class="bar"><i style="width:'+(Math.max(0,r.v)/mx*100).toFixed(1)+'%"></i></div><div class="v">'+money(r.v)+'</div></div>').join('')+
       '<p class="cal-note" style="margin:12px 0 0">Cuenta solo lo entregado. Venta menos costo, con los precios de cada pedido.</p></div></div>';
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ADM.range=b.dataset.r;renderAdmin();});
   document.getElementById('save-prod').onclick=()=>{

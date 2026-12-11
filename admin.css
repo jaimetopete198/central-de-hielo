@@ -207,3 +207,8 @@ td.short{color:var(--ink);font-weight:800}
 .links-note a:hover{text-decoration:underline}
 .links-note em{font-style:normal}
 @media (max-width:600px){.links-note .ln-r{grid-template-columns:1fr;gap:0;padding:6px 0}}
+
+/* finanzas del mes: cuatro semanas iguales, en orden */
+.brow.wk{grid-template-columns:96px minmax(0,1fr) auto}
+.brow.wk .nm{display:flex;flex-direction:column;line-height:1.25;color:var(--ink)}
+.brow.wk .nm small{font-size:11.5px;color:var(--ink-faint);font-weight:500}
